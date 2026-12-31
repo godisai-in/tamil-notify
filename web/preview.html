@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tamil Notify — Template Preview</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --border: #d8dee6;
+      --text: #1b2430;
+      --muted: #526071;
+      --accent: #0f62fe;
+      --accent-soft: #e8f0fe;
+      --ph-bg: #fff3bf;
+      --ph-border: #f08c00;
+      --ph-text: #7c2d12;
+      --ok-bg: #e6fcf5;
+      --ok-border: #0ca678;
+      --ok-text: #087f5b;
+      --warn-bg: #fff4e6;
+      --warn-border: #e8590c;
+      --warn-text: #9c2b00;
+      --err-bg: #fff5f5;
+      --err-border: #e03131;
+      --err-text: #a51d24;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.25rem;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      line-height: 1.3;
+    }
+
+    header p {
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      font-size: 0.9375rem;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+
+    .pickers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .picker-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .picker-card label {
+      font-weight: 600;
+      font-size: 0.9375rem;
+    }
+
+    .picker-card input[type="file"] {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.5rem;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      font: inherit;
+      font-size: 0.9375rem;
+    }
+
+    .file-status {
+      font-size: 0.875rem;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+
+    .banner {
+      border-radius: var(--radius);
+      padding: 0.75rem 1rem;
+      border: 1px solid transparent;
+      font-size: 0.9375rem;
+      overflow-wrap: anywhere;
+    }
+
+    .banner[hidden] {
+      display: none;
+    }
+
+    .banner-error {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .banner-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .banner-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .search-label {
+      font-weight: 600;
+      font-size: 0.9375rem;
+    }
+
+    #search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      color: var(--text);
+      background: var(--surface);
+    }
+
+    .list-summary {
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .template-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 60vh;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+    }
+
+    .template-list li + li {
+      border-top: 1px solid var(--border);
+    }
+
+    .template-btn {
+      width: 100%;
+      min-height: 44px;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font: inherit;
+      color: var(--text);
+    }
+
+    .template-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .template-btn[aria-selected="true"] {
+      background: var(--accent-soft);
+      font-weight: 600;
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .template-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.875rem;
+      overflow-wrap: anywhere;
+    }
+
+    .badge {
+      flex-shrink: 0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .badge-missing {
+      background: var(--bg);
+      border-color: var(--border);
+      color: var(--muted);
+    }
+
+    .detail {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .detail-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .detail-title {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.1rem;
+      overflow-wrap: anywhere;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .meta-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.15rem 0.6rem;
+    }
+
+    .detail-description {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9375rem;
+      overflow-wrap: anywhere;
+    }
+
+    .comparison {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .lang-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.875rem;
+      background: var(--bg);
+      min-width: 0;
+    }
+
+    .lang-card h3 {
+      margin: 0 0 0.5rem;
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .template-text {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .missing-text {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .placeholder {
+      display: inline-block;
+      padding: 0.05rem 0.35rem;
+      margin: 0 0.05rem;
+      border-radius: 4px;
+      background: var(--ph-bg);
+      border: 1px solid var(--ph-border);
+      color: var(--ph-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      font-weight: 600;
+    }
+
+    .warnings-list {
+      margin: 0.4rem 0 0;
+      padding-left: 1.25rem;
+    }
+
+    .sample-box {
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+    }
+
+    .sample-box h3 {
+      margin: 0 0 0.5rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .sample-list {
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    .sample-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.25rem 0.55rem;
+      overflow-wrap: anywhere;
+    }
+
+    .empty-state {
+      color: var(--muted);
+      margin: 0;
+    }
+
+    @media (max-width: 768px) {
+      main {
+        padding: 0.75rem;
+      }
+
+      .pickers,
+      .workspace,
+      .comparison {
+        grid-template-columns: 1fr;
+      }
+
+      .template-list {
+        max-height: 220px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Tamil Notify — Template Preview</h1>
+    <p>Compare English and Tamil notification templates offline and verify placeholders.</p>
+  </header>
+
+  <main>
+    <section class="panel" aria-label="Template file pickers">
+      <div class="pickers">
+        <div class="picker-card">
+          <label for="en-file">English JSON file</label>
+          <input id="en-file" type="file" accept=".json,application/json">
+          <div id="en-status" class="file-status">No English file loaded.</div>
+        </div>
+        <div class="picker-card">
+          <label for="ta-file">Tamil JSON file</label>
+          <input id="ta-file" type="file" accept=".json,application/json">
+          <div id="ta-status" class="file-status">No Tamil file loaded.</div>
+        </div>
+      </div>
+    </section>
+
+    <div id="error-banner" class="banner banner-error" role="alert" hidden></div>
+
+    <section class="workspace">
+      <aside class="panel sidebar" aria-label="Template selector">
+        <label class="search-label" for="search-input">Search template IDs</label>
+        <input id="search-input" type="search" placeholder="Filter by ID (e.g. order_shipped)" autocomplete="off">
+        <div id="list-summary" class="list-summary">Load an English JSON file to list templates.</div>
+        <ul id="template-list" class="template-list" role="listbox" aria-label="Template IDs"></ul>
+      </aside>
+
+      <section class="panel detail" aria-label="Template comparison">
+        <div id="detail-empty">
+          <p class="empty-state">Select an English JSON file (such as <code>templates/en.json</code>) and optionally a Tamil JSON file to inspect translations side by side.</p>
+        </div>
+
+        <div id="detail-content" hidden>
+          <div class="detail-header">
+            <h2 id="selected-id" class="detail-title"></h2>
+            <div id="meta-row" class="meta-row"></div>
+          </div>
+          <p id="selected-description" class="detail-description"></p>
+
+          <div id="validation-banner" class="banner" role="status" hidden></div>
+
+          <div class="comparison">
+            <article class="lang-card" aria-label="English template">
+              <h3>English</h3>
+              <p id="en-text" class="template-text"></p>
+            </article>
+            <article class="lang-card" aria-label="Tamil template">
+              <h3>Tamil</h3>
+              <p id="ta-text" class="template-text"></p>
+            </article>
+          </div>
+
+          <div id="sample-box" class="sample-box" hidden>
+            <h3>Sample data</h3>
+            <div id="sample-list" class="sample-list"></div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const PLACEHOLDER_REGEX = /\{([A-Za-z][A-Za-z0-9_]*)\}/g;
+
+      const enFileInput = document.getElementById("en-file");
+      const taFileInput = document.getElementById("ta-file");
+      const enStatus = document.getElementById("en-status");
+      const taStatus = document.getElementById("ta-status");
+      const errorBanner = document.getElementById("error-banner");
+      const searchInput = document.getElementById("search-input");
+      const listSummary = document.getElementById("list-summary");
+      const templateList = document.getElementById("template-list");
+      const detailEmpty = document.getElementById("detail-empty");
+      const detailContent = document.getElementById("detail-content");
+      const selectedIdHeading = document.getElementById("selected-id");
+      const metaRow = document.getElementById("meta-row");
+      const selectedDescription = document.getElementById("selected-description");
+      const validationBanner = document.getElementById("validation-banner");
+      const enTextEl = document.getElementById("en-text");
+      const taTextEl = document.getElementById("ta-text");
+      const sampleBox = document.getElementById("sample-box");
+      const sampleList = document.getElementById("sample-list");
+
+      const state = {
+        english: null,
+        tamil: null,
+        selectedId: null,
+        errors: {
+          english: "",
+          tamil: "",
+        },
+      };
+
+      function isPlainObject(value) {
+        return typeof value === "object" && value !== null && !Array.isArray(value);
+      }
+
+      function parseTemplateJson(rawText, label) {
+        let parsed;
+        try {
+          parsed = JSON.parse(rawText);
+        } catch (err) {
+          throw new Error(label + " is not valid JSON: " + err.message);
+        }
+        if (!isPlainObject(parsed)) {
+          throw new Error(label + " must be a JSON object mapping template IDs.");
+        }
+        for (const [id, entry] of Object.entries(parsed)) {
+          if (!isPlainObject(entry) || typeof entry.text !== "string") {
+            throw new Error(
+              label + ' entry "' + id + '" must be an object with a string "text" field.'
+            );
+          }
+        }
+        return parsed;
+      }
+
+      function extractPlaceholders(text) {
+        const counts = new Map();
+        const regex = new RegExp(PLACEHOLDER_REGEX.source, "g");
+        let match;
+        while ((match = regex.exec(text)) !== null) {
+          const token = match[0];
+          counts.set(token, (counts.get(token) || 0) + 1);
+        }
+        return counts;
+      }
+
+      function hasStrayBraces(text) {
+        const stripped = text.replace(new RegExp(PLACEHOLDER_REGEX.source, "g"), "");
+        return stripped.includes("{") || stripped.includes("}");
+      }
+
+      function comparePlaceholders(englishText, tamilText) {
+        const enCounts = extractPlaceholders(englishText);
+        const taCounts = extractPlaceholders(tamilText);
+        const warnings = [];
+
+        for (const [token, enCount] of enCounts.entries()) {
+          const taCount = taCounts.get(token) || 0;
+          if (taCount === 0) {
+            warnings.push(
+              "Missing placeholder " + token + " (expected " + enCount + ", found 0)."
+            );
+          } else if (taCount !== enCount) {
+            warnings.push(
+              "Placeholder " +
+                token +
+                " repeated a different number of times (expected " +
+                enCount +
+                ", found " +
+                taCount +
+                ")."
+            );
+          }
+        }
+
+        for (const [token, taCount] of taCounts.entries()) {
+          if (!enCounts.has(token)) {
+            warnings.push(
+              "Extra placeholder " + token + " in Tamil (found " + taCount + ", not in English)."
+            );
+          }
+        }
+
+        if (hasStrayBraces(englishText)) {
+          warnings.push("English text contains braces outside {placeholder_name} syntax.");
+        }
+        if (hasStrayBraces(tamilText)) {
+          warnings.push("Tamil text contains braces outside {placeholder_name} syntax.");
+        }
+
+        return warnings;
+      }
+
+      function renderHighlightedText(container, text) {
+        container.replaceChildren();
+        container.classList.remove("missing-text");
+
+        const regex = new RegExp(PLACEHOLDER_REGEX.source, "g");
+        let lastIndex = 0;
+        let match;
+
+        while ((match = regex.exec(text)) !== null) {
+          if (match.index > lastIndex) {
+            container.appendChild(
+              document.createTextNode(text.slice(lastIndex, match.index))
+            );
+          }
+          const badge = document.createElement("mark");
+          badge.className = "placeholder";
+          badge.textContent = match[0];
+          container.appendChild(badge);
+          lastIndex = regex.lastIndex;
+        }
+
+        if (lastIndex < text.length) {
+          container.appendChild(document.createTextNode(text.slice(lastIndex)));
+        }
+      }
+
+      function renderErrorBanner() {
+        const messages = [];
+        if (state.errors.english) {
+          messages.push(state.errors.english);
+        }
+        if (state.errors.tamil) {
+          messages.push(state.errors.tamil);
+        }
+
+        if (messages.length === 0) {
+          errorBanner.hidden = true;
+          errorBanner.textContent = "";
+          return;
+        }
+
+        errorBanner.replaceChildren();
+        messages.forEach(function (msg, idx) {
+          if (idx > 0) {
+            errorBanner.appendChild(document.createElement("br"));
+          }
+          errorBanner.appendChild(document.createTextNode(msg));
+        });
+        errorBanner.hidden = false;
+      }
+
+      function getTemplateStatus(id) {
+        if (!state.tamil || !Object.prototype.hasOwnProperty.call(state.tamil, id)) {
+          return { kind: "missing", label: "No translation", warnings: [] };
+        }
+        const warnings = comparePlaceholders(
+          state.english[id].text,
+          state.tamil[id].text
+        );
+        if (warnings.length > 0) {
+          return { kind: "warn", label: "Warning", warnings: warnings };
+        }
+        return { kind: "ok", label: "OK", warnings: [] };
+      }
+
+      function renderList() {
+        templateList.replaceChildren();
+
+        if (!state.english) {
+          listSummary.textContent = "Load an English JSON file to list templates.";
+          state.selectedId = null;
+          return;
+        }
+
+        const allIds = Object.keys(state.english);
+        const query = searchInput.value.trim().toLowerCase();
+        const filteredIds = query
+          ? allIds.filter(function (id) {
+              return id.toLowerCase().includes(query);
+            })
+          : allIds;
+
+        listSummary.textContent =
+          "Showing " + filteredIds.length + " of " + allIds.length + " templates";
+
+        if (filteredIds.length === 0) {
+          state.selectedId = null;
+          const emptyLi = document.createElement("li");
+          emptyLi.style.padding = "0.75rem";
+          emptyLi.style.color = "var(--muted)";
+          emptyLi.textContent =
+            allIds.length === 0
+              ? "English JSON contains no templates."
+              : "No template IDs match your search.";
+          templateList.appendChild(emptyLi);
+          return;
+        }
+
+        if (!state.selectedId || !filteredIds.includes(state.selectedId)) {
+          state.selectedId = filteredIds[0];
+        }
+
+        filteredIds.forEach(function (id) {
+          const li = document.createElement("li");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "template-btn";
+          btn.setAttribute("role", "option");
+          btn.setAttribute("aria-selected", String(id === state.selectedId));
+
+          const idSpan = document.createElement("span");
+          idSpan.className = "template-id";
+          idSpan.textContent = id;
+          btn.appendChild(idSpan);
+
+          const status = getTemplateStatus(id);
+          const badge = document.createElement("span");
+          badge.className = "badge badge-" + status.kind;
+          badge.textContent = status.label;
+          btn.appendChild(badge);
+
+          btn.addEventListener("click", function () {
+            state.selectedId = id;
+            renderAll();
+          });
+
+          li.appendChild(btn);
+          templateList.appendChild(li);
+        });
+      }
+
+      function renderDetail() {
+        if (!state.english || !state.selectedId) {
+          detailEmpty.hidden = false;
+          detailContent.hidden = true;
+          return;
+        }
+
+        const id = state.selectedId;
+        const enEntry = state.english[id];
+        detailEmpty.hidden = true;
+        detailContent.hidden = false;
+
+        selectedIdHeading.textContent = id;
+        selectedDescription.textContent =
+          typeof enEntry.description === "string" ? enEntry.description : "";
+
+        metaRow.replaceChildren();
+        if (typeof enEntry.category === "string" && enEntry.category) {
+          const catPill = document.createElement("span");
+          catPill.className = "meta-pill";
+          catPill.textContent = "Category: " + enEntry.category;
+          metaRow.appendChild(catPill);
+        }
+        if (Array.isArray(enEntry.tags)) {
+          enEntry.tags.forEach(function (tag) {
+            if (typeof tag === "string" && tag) {
+              const tagPill = document.createElement("span");
+              tagPill.className = "meta-pill";
+              tagPill.textContent = tag;
+              metaRow.appendChild(tagPill);
+            }
+          });
+        }
+
+        renderHighlightedText(enTextEl, enEntry.text);
+
+        const status = getTemplateStatus(id);
+        validationBanner.replaceChildren();
+        validationBanner.className = "banner";
+
+        if (status.kind === "missing") {
+          taTextEl.replaceChildren();
+          taTextEl.classList.add("missing-text");
+          taTextEl.textContent = "No translation";
+          validationBanner.hidden = true;
+        } else {
+          const taEntry = state.tamil[id];
+          renderHighlightedText(taTextEl, taEntry.text);
+
+          if (status.warnings.length > 0) {
+            validationBanner.classList.add("banner-warn");
+            const title = document.createElement("strong");
+            title.textContent = "Placeholder check failed:";
+            validationBanner.appendChild(title);
+
+            const ul = document.createElement("ul");
+            ul.className = "warnings-list";
+            status.warnings.forEach(function (warning) {
+              const li = document.createElement("li");
+              li.textContent = warning;
+              ul.appendChild(li);
+            });
+            validationBanner.appendChild(ul);
+            validationBanner.hidden = false;
+          } else {
+            validationBanner.classList.add("banner-ok");
+            validationBanner.textContent = "All placeholders match.";
+            validationBanner.hidden = false;
+          }
+        }
+
+        sampleList.replaceChildren();
+        if (isPlainObject(enEntry.sample_data) && Object.keys(enEntry.sample_data).length > 0) {
+          for (const [key, val] of Object.entries(enEntry.sample_data)) {
+            const item = document.createElement("span");
+            item.className = "sample-item";
+            item.textContent = "{" + key + "} = " + String(val);
+            sampleList.appendChild(item);
+          }
+          sampleBox.hidden = false;
+        } else {
+          sampleBox.hidden = true;
+        }
+      }
+
+      function renderAll() {
+        renderErrorBanner();
+        renderList();
+        renderDetail();
+      }
+
+      function handleFileSelection(kind, inputEl, statusEl) {
+        const file = inputEl.files && inputEl.files[0];
+        if (!file) {
+          return;
+        }
+        const label = kind === "english" ? "English JSON" : "Tamil JSON";
+        const reader = new FileReader();
+        reader.onload = function () {
+          try {
+            const parsed = parseTemplateJson(String(reader.result || ""), label);
+            state[kind] = parsed;
+            state.errors[kind] = "";
+            const count = Object.keys(parsed).length;
+            statusEl.textContent = file.name + " (" + count + " templates)";
+          } catch (err) {
+            state[kind] = null;
+            state.errors[kind] = err.message;
+            statusEl.textContent = "Failed to load " + file.name + ".";
+          }
+          renderAll();
+        };
+        reader.onerror = function () {
+          state[kind] = null;
+          state.errors[kind] = "Could not read " + label + " file " + file.name + ".";
+          statusEl.textContent = "Failed to read " + file.name + ".";
+          renderAll();
+        };
+        reader.readAsText(file, "utf-8");
+      }
+
+      enFileInput.addEventListener("change", function () {
+        handleFileSelection("english", enFileInput, enStatus);
+      });
+
+      taFileInput.addEventListener("change", function () {
+        handleFileSelection("tamil", taFileInput, taStatus);
+      });
+
+      searchInput.addEventListener("input", function () {
+        renderList();
+        renderDetail();
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
