@@ -90,7 +90,7 @@ def _translate_one(
     Model load errors (``ImportError`` and ``OSError``) propagate to the caller.
     """
     try:
-        masked = mask(source_text)
+        masked = mask(source_text, token_format="<ph{}>")
     except ValueError as exc:
         return None, f"cannot mask placeholders: {exc}"
 

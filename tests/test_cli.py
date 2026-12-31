@@ -146,8 +146,8 @@ def test_cli_failed_validation_omits_bad_template_and_continues(
     )
     translator = SelectiveTranslator(
         {
-            "Hello __V0__.": "வணக்கம் __V0__.",
-            "Order __V0__ ready.": "ஆர்டர் தயார்.",
+            "Hello <ph0>.": "வணக்கம் <ph0>.",
+            "Order <ph0> ready.": "ஆர்டர் தயார்.",
         }
     )
     monkeypatch.setattr(cli, "_build_translator", lambda _name: translator)
@@ -162,6 +162,20 @@ def test_cli_failed_validation_omits_bad_template_and_continues(
     output_data = json.loads(output_path.read_text(encoding="utf-8"))
     assert list(output_data) == ["good_msg"]
     assert output_data["good_msg"]["text"] == "வணக்கம் {name}."
+
+
+def test_cli_masks_placeholders_with_ph_tokens(tmp_path, monkeypatch):
+    input_path = tmp_path / "en.json"
+    output_path = tmp_path / "ta.json"
+    _write_json(input_path, {"greeting": {"text": "Hello {name}."}})
+    translator = SelectiveTranslator({"Hello <ph0>.": "வணக்கம் <ph0>."})
+    monkeypatch.setattr(cli, "_build_translator", lambda _name: translator)
+
+    exit_code = cli.main([str(input_path), "-o", str(output_path)])
+
+    assert exit_code == 0
+    assert translator.calls == [["Hello <ph0>."]]
+    assert "__V0__" not in translator.calls[0][0]
 
 
 def test_cli_all_templates_fail_does_not_create_output_file(
